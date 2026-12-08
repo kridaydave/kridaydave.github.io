@@ -7,6 +7,11 @@ export const TAG_HUES = {
   architecture: "#b07cff",
   governance: "#ff7ab8",
   blueline: "#5fd4d0",
+  workflows: "#7ba9e5",
+  subagents: "#ce7492",
+  skills: "#ffb54d",
+  setup: "#7bd88f",
+  review: "#b07cff",
 };
 
 export const hueFor = (tags) =>
@@ -21,4 +26,5 @@ export const SLUG_TAGS = {
   "simplicity-is-the-new-sophistication": "dev architecture",
   "multi-agent-git-chaos": "oot governance",
   "blueline-v0-2-0": "blueline",
+  "parallel-subagents-without-merge-chaos": "workflows subagents",
 };

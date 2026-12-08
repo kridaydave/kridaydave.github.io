@@ -127,7 +127,7 @@ const stillness = () =>
    stardust pfp. The subject sits centre of a 3:2 frame, so
    `cover` crops the sides and keeps the face — no separate
    crop script exists on this bench. */
-const BUTTERFLY = "assets/pfp.webp";
+const BUTTERFLY = "assets/pfp.jpg";
 
 /* ══ Tilt ═════════════════════════════════════════════════
    A picture card that gives under the pointer.

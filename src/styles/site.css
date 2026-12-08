@@ -1006,61 +1006,232 @@ main.home {
   .contact-outro { padding: 90px 20px 110px; }
 }
 
-/* ---- glisse nav ----
-   The whole pill is a glisse Glass: it refracts the page behind it and
-   degrades to plain backdrop-filter where the refraction engine can't run.
-   Tokens are pinned to the site theme via .glisse-site below. */
-.nav-pill {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  border-radius: 9999px;
-  padding: 8px 10px;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.14);
-}
-html.dark .nav-pill {
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+/* ---- architectural floating navbar ---- */
+.site-nav-wrap {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  animation: navFade 0.4s ease-out both;
 }
 
-/* The tab strip is desktop-only and the glisse Menu is mobile-only. Both
-   libraries ship unlayered display rules (.lg-tab-bar, .lg-menu) that beat
-   Tailwind's layered hidden/flex utilities, so the breakpoints are
-   enforced here, above the libraries. */
-.nav-pill .lg-tab-bar {
-  display: none !important;
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px 5px 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(9, 11, 15, 0.6);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
-@media (min-width: 48rem) {
-  .nav-pill .lg-tab-bar {
-    display: flex !important;
+
+.site-nav-wrap.is-scrolled .site-nav {
+  background: rgba(7, 8, 11, 0.86);
+  border-color: rgba(255, 255, 255, 0.17);
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.site-nav-wrap.is-guides .site-nav {
+  border-color: rgba(123, 169, 229, 0.24);
+}
+
+.site-nav-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 4px 3px 2px;
+  color: #ffffff;
+  transition: opacity 0.15s ease;
+}
+.site-nav-brand:hover {
+  opacity: 0.82;
+}
+.site-nav-wordmark {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.site-nav-context {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #9ec0ee;
+}
+.site-nav-slash {
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.site-nav-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.14);
+  flex: none;
+}
+
+.site-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.site-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 9999px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 450;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.64);
+  transition: color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.site-nav-link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.site-nav-link.is-active {
+  color: #ffffff;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.site-nav-link.is-guides-active {
+  background: rgba(123, 169, 229, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(123, 169, 229, 0.35),
+    0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.site-nav-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #ffb54d;
+  box-shadow: 0 0 8px rgba(255, 181, 77, 0.75);
+  flex: none;
+}
+
+.is-guides-active .site-nav-dot {
+  background: #7ba9e5;
+  box-shadow: 0 0 8px rgba(123, 169, 229, 0.85);
+}
+
+.site-nav-toggle {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.site-nav-toggle:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.site-nav-current {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.78);
+}
+.site-nav-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.site-nav-drawer {
+  margin-top: 8px;
+  padding: 6px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 12, 16, 0.92);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.site-nav-drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.72);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.site-nav-drawer-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+}
+.site-nav-drawer-item.is-active {
+  background: rgba(255, 255, 255, 0.11);
+  color: #ffffff;
+  font-weight: 500;
+}
+.site-nav-drawer-item.is-guides-active {
+  background: rgba(123, 169, 229, 0.16);
+}
+.site-nav-drawer-icon {
+  display: inline-flex;
+  color: rgba(255, 255, 255, 0.55);
+}
+.site-nav-drawer-item.is-active .site-nav-drawer-icon {
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .site-nav-wrap {
+    top: 12px;
+    width: calc(100vw - 24px);
+  }
+  .site-nav {
+    justify-content: space-between;
+    padding: 6px 7px 6px 14px;
+  }
+  .site-nav-sep,
+  .site-nav-links {
+    display: none;
+  }
+  .site-nav-toggle {
+    display: inline-flex;
   }
 }
 
 @keyframes navFade {
   from { opacity: 0; }
-}
-
-/* ---- glisse controls in the nav (mobile Menu): pin their tokens ----
-   glisse follows the OS color scheme on its own; the site is dark-only,
-   so the dark token set is declared directly on the control. */
-.glisse-site {
-  --lg-foreground: rgb(255 255 255);
-  --lg-muted: rgb(235 235 245 / 0.6);
-  --lg-glass: rgb(40 40 40 / 0.5);
-  --lg-glass-active: rgb(70 70 70 / 0.62);
-  --lg-edge: rgb(255 255 255 / 0.08);
-  --lg-drop: transparent;
-  --lg-selection: rgb(255 255 255 / 0.145);
-  --lg-lens: rgb(255 255 255 / 0.07);
-  --lg-surface: rgb(28 28 31 / 0.86);
-  --lg-surface-edge: rgb(255 255 255 / 0.13);
-  --lg-shadow: rgb(0 0 0 / 0.38);
-  --lg-highlight: rgb(235 235 245 / 0.13);
-  --lg-separator: rgb(235 235 245 / 0.16);
-  --lg-track: rgb(235 235 245 / 0.3);
-  --lg-rail: rgb(255 255 255 / 0.1);
-  --lg-on: #30d158;
-  --lg-fill: #0091ff;
-  --lg-ring: rgb(255 255 255 / 0.5);
 }
 
 /* ---- projects: four theses with the sun as a scrolling backdrop ----
@@ -1226,5 +1397,261 @@ html.dark .nav-pill {
     stroke-dashoffset: 0.06;
     opacity: 1;
     transition: none;
+  }
+}
+
+/* ---- guides: blueprint + capy ambassador hub ---- */
+.guides-hero {
+  position: relative;
+  min-height: 580px;
+  background: #000;
+  overflow: hidden;
+  padding-bottom: 64px;
+}
+.guides-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 54% 66%;
+  display: block;
+}
+.guides-hero-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(104deg, rgba(0, 0, 0, 0.84) 0%, rgba(0, 0, 0, 0.66) 36%, rgba(0, 0, 0, 0.24) 64%, rgba(0, 0, 0, 0.14) 100%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.08) 26%, rgba(0, 0, 0, 0.36) 72%, rgba(0, 0, 0, 0.88) 90%, #000 100%);
+  pointer-events: none;
+}
+.guides-hero-inner {
+  position: relative;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 124px 56px 0;
+}
+.guides-hero-inner .blog-hero-lede {
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.65);
+}
+.guides-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(219, 234, 254, 0.92);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.65);
+}
+.guides-hero-inner code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+.guides-section {
+  padding: 12px 16px 24px;
+}
+.guides-search-wrap {
+  position: relative;
+  width: 100%;
+  margin-bottom: 24px;
+}
+.guides-disclosure {
+  margin-top: 22px;
+  max-width: 680px;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 15px;
+  border: 1px dashed rgba(123, 169, 229, 0.46);
+  border-radius: 4px;
+  background: rgba(6, 10, 18, 0.68);
+  backdrop-filter: blur(10px);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.84);
+}
+.guides-disclosure-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #7ba9e5;
+  box-shadow: 0 0 10px rgba(123, 169, 229, 0.75);
+  margin-top: 7px;
+  flex: none;
+}
+.guides-disclosure-link {
+  color: #cfe0f7;
+  text-decoration: underline dotted rgba(123, 169, 229, 0.55);
+  text-underline-offset: 3px;
+}
+.guides-disclosure-link:hover {
+  color: #fff;
+}
+
+.guides-body {
+  position: relative;
+  max-width: 1240px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 24px 40px 56px;
+}
+.guides-body::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -56px;
+  transform: translateX(-50%);
+  width: 88%;
+  height: 170px;
+  background: radial-gradient(
+    ellipse 76% 68% at 50% 60%,
+    rgba(123, 169, 229, 0.11) 0%,
+    rgba(206, 116, 146, 0.05) 48%,
+    transparent 78%
+  );
+  pointer-events: none;
+}
+
+.guide-row {
+  padding-left: 10px;
+}
+.guide-row::before {
+  display: none;
+}
+.guide-row .log-title {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.16;
+}
+.guide-row:hover .log-tag {
+  border-color: rgba(123, 169, 229, 0.45);
+  color: #cfe0f7;
+}
+
+.guide-disclosure-inline {
+  margin-top: 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 14px;
+  border: 1px dashed rgba(123, 169, 229, 0.3);
+  border-left: 2px solid rgba(123, 169, 229, 0.72);
+  border-radius: 4px;
+  background: rgba(123, 169, 229, 0.045);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.72);
+}
+.guide-disclosure-inline strong {
+  color: #ffffff;
+  font-weight: 500;
+}
+.guide-disclosure-inline .post-link {
+  color: #cfe0f7;
+  text-decoration: underline dotted rgba(123, 169, 229, 0.55);
+  text-underline-offset: 3px;
+}
+
+/* ---- stick-it-up vinyl sticker accents on guides ---- */
+.guides-sticker-cluster {
+  position: absolute;
+  right: 52px;
+  bottom: -14px;
+  width: 240px;
+  height: 196px;
+  pointer-events: none;
+}
+.guides-sticker {
+  position: absolute;
+  pointer-events: auto;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.52));
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.guides-sticker-a {
+  right: 22px;
+  bottom: 18px;
+  transform: rotate(-6deg);
+}
+.guides-sticker-a:hover {
+  transform: rotate(-1deg) translateY(-3px);
+}
+.guides-sticker-b {
+  left: 6px;
+  bottom: 42px;
+  transform: rotate(10deg);
+}
+.guides-sticker-b:hover {
+  transform: rotate(4deg) translateY(-3px);
+}
+.guides-sticker-c {
+  right: 108px;
+  top: 2px;
+  transform: rotate(-12deg);
+}
+.guides-sticker-c:hover {
+  transform: rotate(-4deg) translateY(-3px);
+}
+
+.guide-signoff {
+  margin-top: 52px;
+  padding-top: 24px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.guide-signoff-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.guide-signoff-sticker {
+  flex: none;
+  transform: rotate(-5deg);
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+}
+.guide-signoff-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 21px;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+.guide-signoff-sub {
+  margin: 3px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+@media (max-width: 1024px) {
+  .guides-sticker-cluster {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .guides-hero-inner {
+    padding: 104px 20px 0;
+  }
+  .guides-body {
+    padding: 16px 14px 48px;
+  }
+  .guides-section {
+    padding: 8px 6px 20px;
   }
 }

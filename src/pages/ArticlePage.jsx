@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Copy } from "lucide-react";
+import { PipRocketSticker } from "stick-it-up";
 import Layout from "../components/Layout.jsx";
-import { POSTS, PROJECTS } from "../content/pages.js";
-import { plainFromHtml, wordCount } from "../lib/text.js";
+import CapyDisclosure from "../components/CapyDisclosure.jsx";
+import { GUIDES, POSTS, PROJECTS } from "../content/pages.js";
+import { markdownFromHtml, plainFromHtml, wordCount } from "../lib/text.js";
 import { copyText } from "../lib/clipboard.js";
 import { cn } from "../lib/utils";
 import { ARTICLE_SECTION } from "../lib/styles.js";
@@ -10,6 +12,7 @@ import RailToc from "../components/ui/rail-toc.jsx";
 import MiniPlanet from "../components/MiniPlanet.jsx";
 import { hueFor, SLUG_TAGS } from "../lib/hues.js";
 import { POST_BODY, POST_CMD, POST_TERM } from "../lib/postBody.js";
+import { guidesIndexHref, mainSiteHref } from "../lib/guidesHost.js";
 
 const WORDS_PER_MINUTE = 200;
 
@@ -75,7 +78,8 @@ function CopyAction({ getText, label, ariaLabel }) {
 
 export default function ArticlePage({ type, slug }) {
   const isPost = type === "post";
-  const article = (isPost ? POSTS[slug] : PROJECTS[slug]) ?? null;
+  const isGuide = type === "guide";
+  const article = (isPost ? POSTS[slug] : isGuide ? GUIDES[slug] : PROJECTS[slug]) ?? null;
   const bodyRef = useRef(null);
   useCopyDelegate(bodyRef);
 
@@ -111,12 +115,12 @@ export default function ArticlePage({ type, slug }) {
           </header>
           <div className={POST_BODY}>
             <p>
-              No {isPost ? "post" : "project"} at <code>{slug}</code>.{" "}
+              No {isPost ? "post" : isGuide ? "guide" : "project"} at <code>{slug}</code>.{" "}
               <a
-                href="/blog.html"
+                href={isGuide ? guidesIndexHref() : "/blog.html"}
                 className="text-ink underline decoration-dotted underline-offset-[3px] transition-colors hover:text-ink-2"
               >
-                Back to blog ↗
+                {isGuide ? "Back to guides ↗" : "Back to blog ↗"}
               </a>
             </p>
           </div>
@@ -125,11 +129,14 @@ export default function ArticlePage({ type, slug }) {
     );
   }
 
-  const hue = hueFor(SLUG_TAGS[slug] ?? "dev");
+  const hue = hueFor(article.tags ?? SLUG_TAGS[slug] ?? (isGuide ? "workflows" : "dev"));
+  const backHref = isGuide ? guidesIndexHref() : article.backHref;
+  const homeHref = isGuide ? mainSiteHref("/index.html") : "/index.html";
+  const showReadTime = isPost || isGuide;
 
   return (
     <Layout
-      active={isPost ? "blog" : "home"}
+      active={isPost ? "blog" : isGuide ? "guides" : "home"}
       progress={article.withProgress}
       bleed
       edgeBlurs={false}
@@ -139,14 +146,14 @@ export default function ArticlePage({ type, slug }) {
       <div className="article-shell">
         <aside className="article-side">
           <div className="side-top">
-            <a className="side-name" href="/index.html">Kriday</a>
-            <a className="side-back" href={article.backHref}>
+            <a className="side-name" href={homeHref}>Kriday</a>
+            <a className="side-back" href={backHref}>
               ← {article.backLabel}
             </a>
           </div>
           <div className="side-mid">
             {toc.length >= 2 && (
-              <RailToc items={toc} title="On this page" indent={18} />
+              <RailToc items={toc} title="On this page" indent={18} className="w-full" />
             )}
           </div>
           <div className="side-foot">
@@ -157,35 +164,46 @@ export default function ArticlePage({ type, slug }) {
               {article.tag}
               <br />
               {article.date}
-              {isPost && <> · {readTime}</>}
+              {showReadTime && <> · {readTime}</>}
+              {isGuide && (
+                <>
+                  <br />
+                  Capy Ambassador
+                </>
+              )}
             </p>
           </div>
         </aside>
 
         {/* mobile-only slim top bar; the sidebar hides below 1024px */}
         <div className="article-mobile-bar">
-          <a className="side-back" href={article.backHref}>
-            ← Back to {article.backLabel}
+          <a className="side-back" href={backHref}>
+            ← {article.backLabel}
           </a>
-          <a className="side-name" href="/index.html">Kriday</a>
+          <a className="side-name" href={homeHref}>Kriday</a>
         </div>
 
         <article className="article-main">
         <header className="mb-9">
           <div className="mb-[18px] flex flex-wrap items-center gap-3.5">
-            <span className="rounded-[3px] border border-dotted border-hair bg-surface-1 px-2.25 py-[3px] font-mono text-[11px] tracking-[0.12em] text-ink-3">
+            <span
+              className={cn(
+                "rounded-[3px] border border-dotted border-hair bg-surface-1 px-2.25 py-[3px] font-mono text-[11px] tracking-[0.12em] text-ink-3",
+                isGuide && "border-[#7ba9e5]/45 text-[#cfe0f7]"
+              )}
+            >
               {article.tag}
             </span>
             <span className="font-mono text-[11px] tracking-[0.1em] text-ink-3">{article.date}</span>
-            {isPost && (
+            {showReadTime && (
               <span className="border-l border-dotted border-hair pl-2 font-mono text-[11px] tracking-[0.08em] text-ink-3">
                 {readTime}
               </span>
             )}
           </div>
           <h1 className="font-serif text-[clamp(34px,6vw,52px)] leading-[1.15] text-ink">{article.title}</h1>
-          <div className="mt-3.5 flex items-center gap-2.5">
-            {!isPost && article.github && (
+          <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
+            {!isPost && !isGuide && article.github && (
               <a
                 className={ACTION_BTN}
                 href={article.github}
@@ -200,18 +218,21 @@ export default function ArticlePage({ type, slug }) {
             <CopyAction
               getText={() => window.location.href}
               label="Copy Link"
-              ariaLabel={isPost ? "Copy post link" : "Copy page link"}
+              ariaLabel={isPost ? "Copy post link" : isGuide ? "Copy guide link" : "Copy page link"}
             />
             {article.withCopyMarkdown && (
               <CopyAction
                 getText={() =>
-                  `# ${article.title}\n\n${window.location.href}\n\n${plainFromHtml(article.body)}`
+                  isGuide
+                    ? `# ${article.title}\n\n${window.location.href}\n\n> Disclosure: I am a Capy Ambassador and receive Capy Max free through the Capy Ambassador program (https://capy.ai/ambassadors).\n\n${markdownFromHtml(article.body)}`
+                    : `# ${article.title}\n\n${window.location.href}\n\n${plainFromHtml(article.body)}`
                 }
-                label="Copy Text"
-                ariaLabel="Copy post text"
+                label={isGuide ? "Copy Markdown" : "Copy Text"}
+                ariaLabel={isGuide ? "Copy guide as Markdown" : "Copy post text"}
               />
             )}
           </div>
+          {isGuide && <CapyDisclosure variant="inline" />}
         </header>
 
         {/* Body is authored build-time content generated by scripts/migrate.mjs, not user input. */}
@@ -220,6 +241,25 @@ export default function ArticlePage({ type, slug }) {
           className={cn(POST_BODY, POST_CMD, POST_TERM)}
           dangerouslySetInnerHTML={{ __html: bodyHtml }}
         />
+
+        {isGuide && (
+          <footer className="guide-signoff">
+            <div className="guide-signoff-left">
+              <div className="guide-signoff-sticker" aria-hidden="true">
+                <PipRocketSticker size={60} peel />
+              </div>
+              <div>
+                <p className="guide-signoff-title">Capy Ambassador field guide</p>
+                <p className="guide-signoff-sub">
+                  Published monthly on guides.kridaydave.com · Free Capy Max plan disclosure applies.
+                </p>
+              </div>
+            </div>
+            <a className="side-back" href={backHref}>
+              ← All guides
+            </a>
+          </footer>
+        )}
         </article>
       </div>
     </Layout>

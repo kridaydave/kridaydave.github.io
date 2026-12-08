@@ -1,8 +1,11 @@
 import Home from "./pages/Home.jsx";
 import Blog from "./pages/Blog.jsx";
+import Guides from "./pages/Guides.jsx";
 import Favorites from "./pages/Favorites.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import ArticlePage from "./pages/ArticlePage.jsx";
+import { GUIDES } from "./content/pages.js";
+import { isGuidesHost } from "./lib/guidesHost.js";
 
 /**
  * URL -> page mapping. The site stays a multi-page app: every entry HTML file
@@ -18,11 +21,28 @@ function resolvePage() {
   const path =
     window.location.pathname.replace(/\/+$/g, "").replace(/\.html$/, "") || "/";
 
+  if (isGuidesHost()) {
+    if (path === "/" || path === "/index" || path === "/guides") {
+      return <Guides />;
+    }
+    const nestedGuide = path.match(/^\/guides\/([^/]+?)$/);
+    if (nestedGuide) return <ArticlePage type="guide" slug={nestedGuide[1]} />;
+
+    const rootGuide = path.match(/^\/([^/]+?)$/);
+    if (rootGuide && rootGuide[1] in GUIDES) {
+      return <ArticlePage type="guide" slug={rootGuide[1]} />;
+    }
+    return <NotFound />;
+  }
+
   const postMatch = path.match(/^\/posts\/([^/]+?)$/);
   if (postMatch) return <ArticlePage type="post" slug={postMatch[1]} />;
 
   const projectMatch = path.match(/^\/projects\/([^/]+?)$/);
   if (projectMatch) return <ArticlePage type="project" slug={projectMatch[1]} />;
+
+  const guideMatch = path.match(/^\/guides\/([^/]+?)$/);
+  if (guideMatch) return <ArticlePage type="guide" slug={guideMatch[1]} />;
 
   switch (path) {
     case "/":
@@ -30,6 +50,8 @@ function resolvePage() {
       return <Home />;
     case "/blog":
       return <Blog />;
+    case "/guides":
+      return <Guides />;
     case "/favorites":
       return <Favorites />;
     default:

@@ -1,21 +1,24 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, House, Menu, PenLine, Star, X } from "lucide-react";
-import { Glass, Menu as GlassMenu, TabBar } from "glisse";
-import "glisse/styles.css";
+import { ArrowLeft, BookOpen, House, Menu, PenLine, Star, X } from "lucide-react";
 import { cn } from "../lib/utils";
 import useScrollReveal from "../hooks/useScrollReveal.js";
 import ReadingProgress from "./ReadingProgress";
+import { guidesIndexHref, isGuidesHost, mainSiteHref } from "../lib/guidesHost.js";
 
-const NAV_ITEMS = [
-  { key: "home", label: "Home", href: "/index.html" },
-  { key: "blog", label: "Blog", href: "/blog.html" },
-  { key: "favorites", label: "Favorites", href: "/favorites.html" },
-];
+function getNavItems() {
+  return [
+    { key: "home", label: "Home", href: mainSiteHref("/index.html") },
+    { key: "blog", label: "Blog", href: mainSiteHref("/blog.html") },
+    { key: "guides", label: "Guides", href: guidesIndexHref() },
+    { key: "favorites", label: "Favorites", href: mainSiteHref("/favorites.html") },
+  ];
+}
 
 /* Icons for the mobile glass menu's items. */
 const NAV_ICONS = {
   home: <House size={15} />,
   blog: <PenLine size={15} />,
+  guides: <BookOpen size={15} />,
   favorites: <Star size={15} />,
 };
 
@@ -73,69 +76,153 @@ function EdgeBlurs() {
 }
 
 function Navbar({ active, homeMode }) {
-  /* The whole nav is glisse glass: the pill refracts the page behind it and
-     the strip renders real links, so hover prefetch keeps working. Tokens
-     come from .glisse-site in site.css; the site is dark-only. */
-  const tabItems = NAV_ITEMS.map((item) => ({
-    value: item.key,
-    label: item.label,
-    href: homeMode && item.key === "home" ? "#top" : item.href,
-  }));
-  const tabValue = homeMode ? "home" : active;
+  const navItems = getNavItems();
+  const activeKey = homeMode ? "home" : active;
+  const onGuides = activeKey === "guides" || isGuidesHost();
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const navRef = useRef(null);
 
-  // The mobile menu's items are plain buttons, so it navigates from here.
-  const go = (key) => {
-    const item = NAV_ITEMS.find((i) => i.key === key);
-    if (!item) return;
-    if (homeMode && item.key === "home") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-    if (item.href !== window.location.pathname) {
-      window.location.assign(item.href);
-    }
-  };
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    const onPointerDown = (e) => {
+      if (navRef.current && !navRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [menuOpen]);
+
+  const activeLabel = navItems.find((i) => i.key === activeKey)?.label ?? "";
 
   return (
-    <header className="fixed top-[14px] left-1/2 z-50 -translate-x-1/2 whitespace-nowrap animate-[navFade_0.5s_ease-out_both]">
-      <Glass className="glisse-site nav-pill">
+    <header
+      ref={navRef}
+      className={cn(
+        "site-nav-wrap",
+        scrolled && "is-scrolled",
+        onGuides && "is-guides"
+      )}
+    >
+      <nav aria-label="Main navigation" className="site-nav">
         <a
-          href={homeMode ? "#top" : "/index.html"}
-          className="mr-1 border-r border-white/15 px-3 py-1 font-serif text-[17px] italic leading-none text-ink not-dark:border-black/15"
+          href={homeMode ? "#top" : mainSiteHref("/index.html")}
+          className="site-nav-brand"
         >
-          Kriday
+          <span className="site-nav-wordmark">Kriday</span>
+          {onGuides && (
+            <span className="site-nav-context">
+              <span className="site-nav-slash" aria-hidden="true">/</span>
+              guides
+            </span>
+          )}
         </a>
-        <TabBar
-          aria-label="Main navigation"
-          items={tabItems}
-          value={tabValue}
-          style={{ "--lg-tab-width": "72px", "--lg-tab-height": "30px" }}
-        />
-        <GlassMenu
-          aria-label="Mobile navigation"
-          /* glisse's unlayered .lg-menu rule beats a plain md:hidden,
-             so the hide needs the important modifier. */
-          className="glisse-site md:hidden!"
-          icon={<Menu size={16} />}
-          align="end"
-          items={NAV_ITEMS.map((item) => ({
-            label: item.label,
-            icon: NAV_ICONS[item.key],
-            onSelect: () => go(item.key),
-          }))}
-        />
-      </Glass>
+
+        <span className="site-nav-sep" aria-hidden="true" />
+
+        <div className="site-nav-links" role="list">
+          {navItems.map((item) => {
+            const isActive = item.key === activeKey;
+            const href = homeMode && item.key === "home" ? "#top" : item.href;
+            return (
+              <a
+                key={item.key}
+                role="listitem"
+                href={href}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "site-nav-link",
+                  isActive && "is-active",
+                  isActive && item.key === "guides" && "is-guides-active"
+                )}
+              >
+                {isActive && <span className="site-nav-dot" aria-hidden="true" />}
+                <span>{item.label}</span>
+              </a>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          className="site-nav-toggle"
+          aria-expanded={menuOpen}
+          aria-controls="mobile-nav-drawer"
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          onClick={() => setMenuOpen((v) => !v)}
+        >
+          {activeLabel && <span className="site-nav-current">{activeLabel}</span>}
+          <span className="site-nav-toggle-icon" aria-hidden="true">
+            {menuOpen ? <X size={15} /> : <Menu size={15} />}
+          </span>
+        </button>
+      </nav>
+
+      {menuOpen && (
+        <div id="mobile-nav-drawer" className="site-nav-drawer">
+          {navItems.map((item) => {
+            const isActive = item.key === activeKey;
+            const href = homeMode && item.key === "home" ? "#top" : item.href;
+            return (
+              <a
+                key={item.key}
+                href={href}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "site-nav-drawer-item",
+                  isActive && "is-active",
+                  isActive && item.key === "guides" && "is-guides-active"
+                )}
+                onClick={() => setMenuOpen(false)}
+              >
+                <span className="site-nav-drawer-icon" aria-hidden="true">
+                  {NAV_ICONS[item.key]}
+                </span>
+                <span>{item.label}</span>
+                {isActive && <span className="site-nav-dot ml-auto" aria-hidden="true" />}
+              </a>
+            );
+          })}
+        </div>
+      )}
     </header>
   );
 }
 
 function Footer() {
   const year = new Date().getFullYear();
+  const onGuides = isGuidesHost();
   return (
     <footer className="relative z-[2] mx-auto w-full max-w-column border-x border-t border-dashed border-hair bg-column px-4 pt-6 pb-8 text-center text-[13px] text-ink-3 backdrop-blur-[14px] [&_p+p]:mt-1 [&_strong]:font-semibold [&_strong]:text-ink-2">
       <p>
         Designed &amp; Developed by <strong>Kriday Dave</strong>
       </p>
+      {onGuides && (
+        <p className="font-mono text-[11px] tracking-[0.04em] text-ink-3/85">
+          Capy Ambassador · Free Capy Max plan ·{" "}
+          <a
+            href="https://kridaydave.com"
+            className="underline decoration-dotted underline-offset-[3px] hover:text-ink"
+          >
+            kridaydave.com
+          </a>
+        </p>
+      )}
       <p>
         &copy; <span id="year">{year}</span> All rights reserved.
       </p>
