@@ -126,76 +126,6 @@ function handleOg(url) {
   });
 }
 
-const TRACKED_REPOS = [
-  "Epoch-AI-Lab/blueline",
-  "Epoch-AI-Lab/oot",
-  "kridaydave/File-Organizer-MCP",
-];
-
-async function handleGithubStats(request) {
-  if (request.method === "OPTIONS") {
-    return new Response(null, {
-      headers: {
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type",
-      },
-    });
-  }
-
-  const results = {};
-  await Promise.all(
-    TRACKED_REPOS.map(async (repo) => {
-      try {
-        const repoRes = await fetch(`https://api.github.com/repos/${repo}`, {
-          headers: {
-            "User-Agent": "KridayDave-Portfolio",
-            "Accept": "application/vnd.github.v3+json",
-          },
-          cf: { cacheTtl: 3600, cacheEverything: true },
-        });
-
-        let stars = null;
-        let forks = null;
-        if (repoRes.ok) {
-          const data = await repoRes.json();
-          stars = data.stargazers_count;
-          forks = data.forks_count;
-        }
-
-        let release = null;
-        let releaseUrl = null;
-        try {
-          const relRes = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
-            headers: {
-              "User-Agent": "KridayDave-Portfolio",
-              "Accept": "application/vnd.github.v3+json",
-            },
-            cf: { cacheTtl: 3600, cacheEverything: true },
-          });
-          if (relRes.ok) {
-            const relData = await relRes.json();
-            release = relData.tag_name || null;
-            releaseUrl = relData.html_url || null;
-          }
-        } catch (_) {}
-
-        results[repo] = { stars, forks, release, releaseUrl };
-      } catch (_) {
-        results[repo] = { stars: null, release: null, error: true };
-      }
-    })
-  );
-
-  return new Response(JSON.stringify(results), {
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Access-Control-Allow-Origin": "*",
-      "Cache-Control": "public, max-age=1800, s-maxage=3600, stale-while-revalidate=86400",
-    },
-  });
-}
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -204,11 +134,6 @@ export default {
     if (url.pathname.startsWith("/og/")) {
       const res = handleOg(url);
       if (res) return res;
-    }
-
-    // GitHub stats proxy with edge caching
-    if (url.pathname === "/api/github-stats") {
-      return handleGithubStats(request);
     }
 
     // Serve RSS with correct content-type
