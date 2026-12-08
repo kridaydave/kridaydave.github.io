@@ -11,7 +11,6 @@ command = "npm run build"
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-run_worker_first = ["/api/*"]
 
 [vars]
 CONTACT_FROM_EMAIL = "Kriday Dave <contact@kridaydave.com>"
