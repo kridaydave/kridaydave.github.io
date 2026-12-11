@@ -36,7 +36,8 @@ export const POST_BODY = [
   "[&_ul_li::before]:absolute [&_ul_li::before]:left-1 [&_ul_li::before]:content-['-']",
   "[&_ul_li::before]:text-ink-3",
 
-  "[&_table]:mb-6 [&_table]:w-full [&_table]:border-collapse [&_table]:text-[14px]",
+  "[&_table]:mb-6 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto",
+  "[&_table]:w-full [&_table]:border-collapse [&_table]:text-[14px]",
   "[&_th]:border [&_th]:border-dashed [&_th]:border-hair [&_th]:px-3 [&_th]:py-2",
   "[&_th]:text-left [&_th]:align-top [&_th]:font-mono [&_th]:text-[10.5px]",
   "[&_th]:font-medium [&_th]:tracking-[2px] [&_th]:uppercase [&_th]:text-ink-3",

@@ -1247,6 +1247,12 @@ main.home {
   /* clip-path instead of overflow:hidden — overflow would create a
      scroll container and kill the sun's sticky follow */
   clip-path: inset(0);
+  /* clip-path only clips paint, not scrollable overflow, so the sun's
+     -130px bleed below 1100px still widened the document: on mobile that
+     made the page 520px wide on a 390px screen, zooming the layout out
+     and shoving the fixed navbar off-centre. clip (unlike hidden) does
+     not create a scroll container, so the sticky follow survives. */
+  overflow-x: clip;
 }
 .theses-sun-track {
   position: absolute;
