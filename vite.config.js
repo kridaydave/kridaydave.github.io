@@ -24,6 +24,8 @@ export default defineConfig({
         blog: page("blog.html"),
         guides: page("guides.html"),
         favorites: page("favorites.html"),
+        "guides/parallel-subagents-without-merge-chaos":
+          page("guides/parallel-subagents-without-merge-chaos.html"),
         "posts/em-dashes-suck": page("posts/em-dashes-suck.html"),
         "posts/t4-cuda-update-01": page("posts/t4-cuda-update-01.html"),
         "posts/v5-0-0-is-live": page("posts/v5-0-0-is-live.html"),
