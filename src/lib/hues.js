@@ -21,4 +21,5 @@ export const SLUG_TAGS = {
   "simplicity-is-the-new-sophistication": "dev architecture",
   "multi-agent-git-chaos": "oot governance",
   "blueline-v0-2-0": "blueline",
+  "agents-need-a-machine-you-can-delete": "dev architecture",
 };

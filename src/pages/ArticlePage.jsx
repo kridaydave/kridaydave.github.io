@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Copy } from "lucide-react";
 import Layout from "../components/Layout.jsx";
-import { POSTS, PROJECTS } from "../content/pages.js";
+import { POSTS, PROJECTS, GUIDES } from "../content/pages.js";
 import { plainFromHtml, wordCount } from "../lib/text.js";
 import { copyText } from "../lib/clipboard.js";
 import { cn } from "../lib/utils";
@@ -74,8 +74,10 @@ function CopyAction({ getText, label, ariaLabel }) {
 }
 
 export default function ArticlePage({ type, slug }) {
-  const isPost = type === "post";
-  const article = (isPost ? POSTS[slug] : PROJECTS[slug]) ?? null;
+  const isPost = type === "post" || type === "guide";
+  const isGuide = type === "guide";
+  const article =
+    (type === "post" ? POSTS[slug] : isGuide ? GUIDES[slug] : PROJECTS[slug]) ?? null;
   const bodyRef = useRef(null);
   useCopyDelegate(bodyRef);
 
@@ -111,9 +113,9 @@ export default function ArticlePage({ type, slug }) {
           </header>
           <div className={POST_BODY}>
             <p>
-              No {isPost ? "post" : "project"} at <code>{slug}</code>.{" "}
+              No {isGuide ? "guide" : isPost ? "post" : "project"} at <code>{slug}</code>.{" "}
               <a
-                href="/blog.html"
+                href={isGuide ? "/guides.html" : "/blog.html"}
                 className="text-ink underline decoration-dotted underline-offset-[3px] transition-colors hover:text-ink-2"
               >
                 Back to blog ↗
@@ -129,7 +131,7 @@ export default function ArticlePage({ type, slug }) {
 
   return (
     <Layout
-      active={isPost ? "blog" : "home"}
+      active={isGuide ? "guides" : isPost ? "blog" : "home"}
       progress={article.withProgress}
       bleed
       edgeBlurs={false}

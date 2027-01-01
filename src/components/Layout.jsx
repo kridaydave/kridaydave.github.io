@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, House, Menu, PenLine, Star, X } from "lucide-react";
+import { ArrowLeft, BookOpen, House, Menu, PenLine, X } from "lucide-react";
 import { Glass, Menu as GlassMenu, TabBar } from "glisse";
 import "glisse/styles.css";
 import { cn } from "../lib/utils";
@@ -9,14 +9,14 @@ import ReadingProgress from "./ReadingProgress";
 const NAV_ITEMS = [
   { key: "home", label: "Home", href: "/index.html" },
   { key: "blog", label: "Blog", href: "/blog.html" },
-  { key: "favorites", label: "Favorites", href: "/favorites.html" },
+  { key: "guides", label: "Guides", href: "/guides.html" },
 ];
 
 /* Icons for the mobile glass menu's items. */
 const NAV_ICONS = {
   home: <House size={15} />,
   blog: <PenLine size={15} />,
-  favorites: <Star size={15} />,
+  guides: <BookOpen size={15} />,
 };
 
 /**

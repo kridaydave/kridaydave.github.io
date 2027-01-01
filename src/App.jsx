@@ -1,5 +1,6 @@
 import Home from "./pages/Home.jsx";
 import Blog from "./pages/Blog.jsx";
+import Guides from "./pages/Guides.jsx";
 import Favorites from "./pages/Favorites.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import ArticlePage from "./pages/ArticlePage.jsx";
@@ -18,6 +19,9 @@ function resolvePage() {
   const path =
     window.location.pathname.replace(/\/+$/g, "").replace(/\.html$/, "") || "/";
 
+  const guideMatch = path.match(/^\/guides\/([^/]+?)$/);
+  if (guideMatch) return <ArticlePage type="guide" slug={guideMatch[1]} />;
+
   const postMatch = path.match(/^\/posts\/([^/]+?)$/);
   if (postMatch) return <ArticlePage type="post" slug={postMatch[1]} />;
 
@@ -30,6 +34,8 @@ function resolvePage() {
       return <Home />;
     case "/blog":
       return <Blog />;
+    case "/guides":
+      return <Guides />;
     case "/favorites":
       return <Favorites />;
     default:

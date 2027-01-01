@@ -10,6 +10,10 @@ export default defineConfig({
   resolve: {
     alias: { "@": page("src") },
   },
+  preview: {
+    host: "0.0.0.0",
+    allowedHosts: [".loca.lt", ".trycloudflare.com", ".lhr.life"],
+  },
   build: {
     outDir: "dist",
     emptyOutDir: true,
@@ -18,6 +22,7 @@ export default defineConfig({
         index: page("index.html"),
         "404": page("404.html"),
         blog: page("blog.html"),
+        guides: page("guides.html"),
         favorites: page("favorites.html"),
         "posts/em-dashes-suck": page("posts/em-dashes-suck.html"),
         "posts/t4-cuda-update-01": page("posts/t4-cuda-update-01.html"),
@@ -26,6 +31,7 @@ export default defineConfig({
           page("posts/simplicity-is-the-new-sophistication.html"),
         "posts/multi-agent-git-chaos": page("posts/multi-agent-git-chaos.html"),
         "posts/blueline-v0-2-0": page("posts/blueline-v0-2-0.html"),
+        "guides/agents-need-a-machine-you-can-delete": page("guides/agents-need-a-machine-you-can-delete.html"),
         "projects/blueline": page("projects/blueline.html"),
         "projects/oot": page("projects/oot.html"),
         "projects/file-organizer-mcp": page("projects/file-organizer-mcp.html"),
